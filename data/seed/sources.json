@@ -1,0 +1,98 @@
+[
+  {
+    "id": "src-regionjh-2025-report",
+    "name": "Region Jämtland Härjedalen — 2025 regional follow-up report",
+    "kind": "web",
+    "url": "https://analysportalnorr.se/wp-content/uploads/2026/09/Uppfoljningsrapport-1.html",
+    "retrievedAt": "2026-12-28",
+    "note": "Aggregate: SEK 12,847,327 regional business support 2025 (excl. broadband), 15 award decisions, not unique businesses."
+  },
+  {
+    "id": "src-regionjh-decisions-2025",
+    "name": "Region Jämtland Härjedalen — published individual award decisions 2025",
+    "kind": "web",
+    "url": "https://forum.regionjh.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Verified but incomplete sample. Approved sums are not confirmed payments."
+  },
+  {
+    "id": "src-regionjh-agenda-2026",
+    "name": "Region Jämtland Härjedalen — committee agendas (2026 cases)",
+    "kind": "web",
+    "url": "https://forum.regionjh.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Case titles only. A case may not have resulted in a grant. Outcome unverified."
+  },
+  {
+    "id": "src-svt-storlien",
+    "name": "SVT Nyheter — snowmaking at Storlien",
+    "kind": "web",
+    "url": "https://www.svt.se/nyheter/lokalt/jamtland/nu-ska-snon-sakras-i-storlien",
+    "retrievedAt": "2026-12-28",
+    "note": "Reported award SEK 3,000,000. Individual decision not retrieved."
+  },
+  {
+    "id": "src-regionjh-nyps",
+    "name": "Region Jämtland Härjedalen — Nyps export (request)",
+    "kind": "manual",
+    "url": "https://diariet.regionjh.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Complete recipient list available on request: region@regionjh.se, municipality 2321, status Beviljat."
+  },
+  {
+    "id": "src-scb-foretagsregistret",
+    "name": "SCB Företagsregistret",
+    "kind": "registry",
+    "url": "https://www.scb.se/vara-tjanster/bestall-data-och-statistik/foretagsregistret/",
+    "retrievedAt": "2026-12-28",
+    "note": "SCB API for companies and workplaces; municipality 2321 (Åre), legal form AB, workplace location filter."
+  },
+  {
+    "id": "src-tillvaxtverket",
+    "name": "Tillväxtverket — open and planned calls",
+    "kind": "web",
+    "url": "https://tillvaxtverket.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Opportunity catalogue source."
+  },
+  {
+    "id": "src-skatteverket",
+    "name": "Skatteverket — regional support",
+    "kind": "web",
+    "url": "https://www.skatteverket.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Includes the employer-contribution relief: 10% of the base, up to SEK 7,100 per month in Åre."
+  },
+  {
+    "id": "src-almi",
+    "name": "Almi — loans and financing",
+    "kind": "web",
+    "url": "https://www.almi.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Opportunity catalogue source."
+  },
+  {
+    "id": "src-jordbruksverket",
+    "name": "Jordbruksverket — agricultural and rural support",
+    "kind": "web",
+    "url": "https://jordbruksverket.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Opportunity catalogue source."
+  },
+  {
+    "id": "src-eu-funding",
+    "name": "EU Funding & Tenders Portal",
+    "kind": "web",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+    "retrievedAt": "2026-12-28",
+    "note": "Opportunity catalogue source."
+  },
+  {
+    "id": "src-curated",
+    "name": "Curated by the team (manual)",
+    "kind": "manual",
+    "url": "",
+    "retrievedAt": "2026-12-28",
+    "note": "Curated programme descriptions typed from official sources. Verify before demo."
+  }
+]

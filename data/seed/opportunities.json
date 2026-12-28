@@ -1,0 +1,217 @@
+[
+  {
+    "id": "opp-regional-business-development",
+    "name": "Regional business development support",
+    "provider": "Region Jämtland Härjedalen",
+    "fundingType": "Grant",
+    "description": "Regional business support for companies in Jämtland Härjedalen: investments, business development, digitalisation and innovation.",
+    "targetIndustries": ["tourism", "hospitality", "small_business", "agriculture"],
+    "eligibleLocations": ["Jämtland"],
+    "eligibleBusinessSizes": ["small"],
+    "deadline": null,
+    "amountMinSek": 30000,
+    "amountMaxSek": 3480000,
+    "officialUrl": "https://www.regionjh.se/",
+    "sourceId": "src-curated",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Jämtland",
+      "industries": ["tourism", "hospitality", "small_business"],
+      "maxEmployees": 50,
+      "purposeKeywords": ["business development", "investment", "growth", "expansion", "digitalisation"]
+    }
+  },
+  {
+    "id": "opp-sme-investment-support",
+    "name": "SME investment support",
+    "provider": "Region Jämtland Härjedalen",
+    "fundingType": "Grant",
+    "description": "Investment support for small and medium-sized enterprises investing in machinery, equipment or premises in the region.",
+    "targetIndustries": ["tourism", "hospitality", "manufacturing", "small_business"],
+    "eligibleLocations": ["Jämtland"],
+    "eligibleBusinessSizes": ["small"],
+    "deadline": null,
+    "amountMinSek": 100000,
+    "amountMaxSek": 5000000,
+    "officialUrl": "https://www.regionjh.se/",
+    "sourceId": "src-curated",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Jämtland",
+      "industries": ["tourism", "hospitality", "manufacturing"],
+      "maxEmployees": 250,
+      "purposeKeywords": ["investment", "machinery", "equipment", "premises", "expansion"]
+    }
+  },
+  {
+    "id": "opp-skatteverket-employer-relief",
+    "name": "Regional employer contributions relief",
+    "provider": "Skatteverket",
+    "fundingType": "TaxRelief",
+    "description": "Employers in Åre can deduct 10 % of the base for employer contributions, up to SEK 7,100 per month. A continuous rule — not an application round.",
+    "targetIndustries": [],
+    "eligibleLocations": ["Åre"],
+    "eligibleBusinessSizes": ["small", "medium"],
+    "deadline": null,
+    "amountMinSek": null,
+    "amountMaxSek": 7100,
+    "officialUrl": "https://www.skatteverket.se/",
+    "sourceId": "src-skatteverket",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Åre",
+      "statutoryNote": "10 % of the base for employer contributions, up to SEK 7,100 per month. Deduction taken in the employer declaration; no application round."
+    }
+  },
+  {
+    "id": "opp-almi-business-loan",
+    "name": "Almi business loan",
+    "provider": "Almi",
+    "fundingType": "Loan",
+    "description": "Loans to small and growing businesses that need financing but cannot fully obtain it from a bank.",
+    "targetIndustries": ["tourism", "hospitality", "small_business", "agriculture"],
+    "eligibleLocations": ["Åre", "Jämtland"],
+    "eligibleBusinessSizes": ["small", "startup"],
+    "deadline": null,
+    "amountMinSek": 100000,
+    "amountMaxSek": 5000000,
+    "officialUrl": "https://www.almi.se/",
+    "sourceId": "src-almi",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Jämtland",
+      "industries": ["tourism", "hospitality", "small_business"],
+      "maxEmployees": 50
+    }
+  },
+  {
+    "id": "opp-energy-efficiency-support",
+    "name": "Energy efficiency support",
+    "provider": "Tillväxtverket",
+    "fundingType": "Grant",
+    "description": "Grant for energy-efficiency investments in buildings and production for small and medium-sized enterprises.",
+    "targetIndustries": ["tourism", "hospitality", "manufacturing", "small_business"],
+    "eligibleLocations": ["Sweden"],
+    "eligibleBusinessSizes": ["small"],
+    "deadline": "2027-03-31",
+    "amountMinSek": 50000,
+    "amountMaxSek": 1000000,
+    "officialUrl": "https://tillvaxtverket.se/",
+    "sourceId": "src-tillvaxtverket",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Sweden",
+      "industries": ["tourism", "hospitality", "manufacturing"],
+      "maxEmployees": 50,
+      "purposeKeywords": ["energy efficiency", "heating", "energy", "sustainable", "environment", "climate"]
+    }
+  },
+  {
+    "id": "opp-agriculture-rural-development",
+    "name": "Agricultural and rural development support",
+    "provider": "Jordbruksverket",
+    "fundingType": "Grant",
+    "description": "Support for agricultural and rural businesses, including diversification and farm-based tourism.",
+    "targetIndustries": ["agriculture", "tourism", "hospitality"],
+    "eligibleLocations": ["Sweden"],
+    "eligibleBusinessSizes": ["small", "startup"],
+    "deadline": "2027-06-30",
+    "amountMinSek": 10000,
+    "amountMaxSek": 2000000,
+    "officialUrl": "https://jordbruksverket.se/",
+    "sourceId": "src-jordbruksverket",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Sweden",
+      "industries": ["agriculture", "tourism", "hospitality"],
+      "purposeKeywords": ["farm", "rural", "agriculture", "diversification", "tourism"]
+    }
+  },
+  {
+    "id": "opp-eu-sustainability-programme",
+    "name": "EU sustainability and innovation programme",
+    "provider": "EU Funding & Tenders",
+    "fundingType": "Grant",
+    "description": "EU-level funding for innovation, sustainability and green transition. Requires partner search and formal application.",
+    "targetIndustries": ["tourism", "hospitality", "manufacturing", "small_business"],
+    "eligibleLocations": ["EU"],
+    "eligibleBusinessSizes": ["small", "medium"],
+    "deadline": "2027-09-30",
+    "amountMinSek": 500000,
+    "amountMaxSek": 20000000,
+    "officialUrl": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+    "sourceId": "src-eu-funding",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "EU",
+      "maxEmployees": 250,
+      "purposeKeywords": ["sustainability", "innovation", "green", "climate", "energy"]
+    }
+  },
+  {
+    "id": "opp-tillvaxtverket-digitisation",
+    "name": "Digitalisation support for SMEs",
+    "provider": "Tillväxtverket",
+    "fundingType": "Grant",
+    "description": "Funding to help small businesses adopt digital tools and processes.",
+    "targetIndustries": ["small_business", "tourism", "hospitality"],
+    "eligibleLocations": ["Sweden"],
+    "eligibleBusinessSizes": ["small"],
+    "deadline": "2027-02-15",
+    "amountMinSek": 20000,
+    "amountMaxSek": 500000,
+    "officialUrl": "https://tillvaxtverket.se/",
+    "sourceId": "src-tillvaxtverket",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Sweden",
+      "industries": ["small_business", "tourism", "hospitality"],
+      "maxEmployees": 50,
+      "purposeKeywords": ["digital", "digitalisation", "automation", "online", "system"]
+    }
+  },
+  {
+    "id": "opp-startup-grant",
+    "name": "Startup grant",
+    "provider": "Almi",
+    "fundingType": "Grant",
+    "description": "Grant for newly started businesses to cover initial costs and mentoring.",
+    "targetIndustries": ["small_business", "tourism", "hospitality", "agriculture"],
+    "eligibleLocations": ["Sweden"],
+    "eligibleBusinessSizes": ["startup"],
+    "deadline": "2027-12-31",
+    "amountMinSek": 20000,
+    "amountMaxSek": 300000,
+    "officialUrl": "https://www.almi.se/",
+    "sourceId": "src-almi",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Sweden",
+      "industries": ["small_business", "startup"],
+      "maxEmployees": 10,
+      "purposeKeywords": ["startup", "start-up", "new business", "launch"]
+    }
+  },
+  {
+    "id": "opp-closed-tourism-campaign",
+    "name": "Regional tourism campaign 2026",
+    "provider": "Region Jämtland Härjedalen",
+    "fundingType": "Grant",
+    "description": "Closed example: a campaign that ended in 2026 — retained to prove closed calls are never shown as open.",
+    "targetIndustries": ["tourism", "hospitality"],
+    "eligibleLocations": ["Jämtland"],
+    "eligibleBusinessSizes": ["small"],
+    "deadline": "2026-06-30",
+    "amountMinSek": 10000,
+    "amountMaxSek": 200000,
+    "officialUrl": "https://www.regionjh.se/",
+    "sourceId": "src-curated",
+    "lastVerified": "2026-12-28",
+    "rules": {
+      "location": "Jämtland",
+      "industries": ["tourism", "hospitality"],
+      "maxEmployees": 50,
+      "purposeKeywords": ["tourism", "campaign", "marketing"]
+    }
+  }
+]
