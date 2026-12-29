@@ -48,6 +48,14 @@
     "note": "SCB API for companies and workplaces; municipality 2321 (Åre), legal form AB, workplace location filter."
   },
   {
+    "id": "src-bolagsverket-open",
+    "name": "Bolagsverket — open data (companies, SNI, employees, annual reports)",
+    "kind": "registry",
+    "url": "https://bolagsverket.se/",
+    "retrievedAt": "2026-12-28",
+    "note": "Legal form, SNI code, employee count and turnover for the three Åre AB companies added as real demo examples (Experience Åre AB, Jämtland Bygger AB, Undersåkers Snickeri AB). Cross-checked via Bolagssoket (open Bolagsverket + SCB data)."
+  },
+  {
     "id": "src-tillvaxtverket",
     "name": "Tillväxtverket — open and planned calls",
     "kind": "web",

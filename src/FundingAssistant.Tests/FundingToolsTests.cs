@@ -12,9 +12,9 @@ public class FundingToolsTests
     public void A_roadmap_can_be_built_from_an_org_number_alone()
     {
         // This is the "no questionnaire" path from the challenge brief.
-        var roadmap = _tools.BuildRoadmapForOrgNumber("556000-0001");
+        var roadmap = _tools.BuildRoadmapForOrgNumber("559352-7327");
 
-        Assert.Equal("Åre Alpin Lodge AB", roadmap.Profile.CompanyName);
+        Assert.Equal("Experience Åre AB", roadmap.Profile.CompanyName);
         Assert.NotEmpty(roadmap.AvailableNow);
     }
 
@@ -83,7 +83,7 @@ public class FundingToolsTests
     [Fact]
     public async Task Explain_works_without_an_ai_key()
     {
-        var roadmap = _tools.BuildRoadmapForOrgNumber("556000-0001");
+        var roadmap = _tools.BuildRoadmapForOrgNumber("559352-7327");
         var first = roadmap.AvailableNow[0];
 
         var explanation = await _tools.ExplainAsync(roadmap.Profile, first.Opportunity.Id);
@@ -96,7 +96,7 @@ public class FundingToolsTests
     [Fact]
     public async Task Draft_marks_missing_information_with_placeholders()
     {
-        var roadmap = _tools.BuildRoadmapForOrgNumber("556000-0001");
+        var roadmap = _tools.BuildRoadmapForOrgNumber("559352-7327");
         var first = roadmap.AvailableNow[0];
 
         var draft = await _tools.DraftApplicationAsync(roadmap.Profile, first.Opportunity.Id);
