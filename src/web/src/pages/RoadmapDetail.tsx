@@ -12,6 +12,7 @@ import {
   StatusBadge,
 } from '../components/Badges'
 import { ExplainPanel } from '../components/ExplainPanel'
+import { ProfileEditor } from '../components/ProfileEditor'
 
 export function RoadmapDetail({ orgNumber, onBack }: { orgNumber: string; onBack: () => void }) {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null)
@@ -43,6 +44,8 @@ export function RoadmapDetail({ orgNumber, onBack }: { orgNumber: string; onBack
         </p>
         <p className="meta mono">{profile.orgNumber}</p>
       </header>
+
+      <ProfileEditor profile={profile} />
 
       <div className="two-col">
         <section className="card">
