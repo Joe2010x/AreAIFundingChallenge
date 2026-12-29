@@ -133,12 +133,16 @@ FQDN with an explicit `:443` (nginx requires a port; `https://host` alone fails 
 2. Optionally add `AZURE_AI_API_KEY` (2Hero key) as a repository secret — or pass it as
    the `api_key` input on a run. Without it the API answers with deterministic templates.
 
-3. Actions → **Azure Container Apps** → Run workflow. Inputs: `resource_group`
-   (default `rg-are-funding-demo`), `location` (default `swedencentral`),
-   `image_tag` (default `latest`), `api_key`, `delete_env`.
+3. **Push to `main` → it deploys automatically.** The `Azure Container Apps` workflow is
+   triggered by the `Deploy` workflow finishing (`workflow_run`), so every push that
+   publishes new images also redeploys ACA with the immutable `sha-<commit>` tag. You can
+   still run it by hand: Actions → **Azure Container Apps** → Run workflow. Inputs:
+   `resource_group` (default `rg-are-funding-demo`), `location` (default
+   `swedencentral`), `image_tag` (default `latest`), `api_key`, `delete_env`.
 
-The run creates the resource group (if missing), the environment, the API app, then the
-web app, and prints both URLs in the step summary.
+The run creates the resource group (if missing), the environment, the API app (with
+`SCB_MODE=auto`, `KOLADA_MODE=auto` and `KOLADA_API_BASE=https://api.kolada.se/v3`), then
+the web app, and prints both URLs in the step summary.
 
 ### Azure Container Apps — cost guardrails
 

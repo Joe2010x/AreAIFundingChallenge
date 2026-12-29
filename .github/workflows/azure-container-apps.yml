@@ -23,11 +23,19 @@ name: Azure Container Apps
 #                        the run log; secrets are not). Without a key the API
 #                        returns deterministic templates.
 #
-# Run it by hand: Actions -> "Azure Container Apps" -> Run workflow.
+# Runs automatically after the "Deploy" workflow publishes new images on a push to
+# main (workflow_run): it deploys the immutable sha-<commit> tag that Deploy built,
+# so ACA never races the image build. It can also be run by hand:
+#   Actions -> "Azure Container Apps" -> Run workflow
 # First run creates the resource group, the environment, the API app, then the
 # web app (it needs the API FQDN). Re-runs update both apps to the requested tag.
 
 on:
+  # Auto-deploy after the image build/publish workflow finishes successfully.
+  workflow_run:
+    workflows: ["Deploy"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       resource_group:
@@ -58,10 +66,17 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # On the automatic (workflow_run) path, only deploy when the image build
+    # succeeded; a failed Deploy must not push a stale tag. Manual runs always go.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     env:
-      RG: ${{ inputs.resource_group }}
-      LOCATION: ${{ inputs.location }}
-      TAG: ${{ inputs.image_tag }}
+      # Inputs only exist for workflow_dispatch; fall back to the defaults so the
+      # automatic workflow_run path works without inputs.
+      RG: ${{ inputs.resource_group || 'rg-are-funding-demo' }}
+      LOCATION: ${{ inputs.location || 'swedencentral' }}
+      # On push we deploy the immutable image tag Deploy just built for this commit;
+      # a manual run defaults to latest.
+      TAG: ${{ inputs.image_tag || format('sha-{0}', github.event.workflow_run.head_sha) }}
       OWNER: ${{ github.repository_owner }}
       ENV_NAME: are-funding-env
       API_APP: are-funding-api
@@ -104,6 +119,8 @@ jobs:
                 ASPNETCORE_URLS=http://+:8080 \
                 FUNDING_SEED_DIR=/app/data/seed \
                 SCB_MODE=auto \
+                KOLADA_MODE=auto \
+                KOLADA_API_BASE=https://api.kolada.se/v3 \
               --output none
           else
             az containerapp create \
@@ -115,6 +132,8 @@ jobs:
                 ASPNETCORE_URLS=http://+:8080 \
                 FUNDING_SEED_DIR=/app/data/seed \
                 SCB_MODE=auto \
+                KOLADA_MODE=auto \
+                KOLADA_API_BASE=https://api.kolada.se/v3 \
               --output none
           fi
 
