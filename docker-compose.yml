@@ -1,0 +1,37 @@
+# One file, any host. Works on a VM, Evroc, 2Hero or Railway/Render/Fly.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:8080
+#
+# AI_API_KEY is read from the gitignored .env file (see .env.example).
+# No Postgres container is needed for the demo: the API runs on the committed
+# seed data. Add `postgres` below when persistence is switched on.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/FundingAssistant.Api/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      FUNDING_SEED_DIR: /app/data/seed
+      AI_BASE_URL: ${AI_BASE_URL:-https://models.2hero.dev/v1}
+      AI_MODEL: ${AI_MODEL:-deepseek-ai/DeepSeek-V4.1-Flash-1214}
+      AI_API_KEY: ${AI_API_KEY:-}
+      SCB_MODE: ${SCB_MODE:-auto}
+      SCB_API_BASE: ${SCB_API_BASE:-}
+      SCB_FALLBACK_CSV: ${SCB_FALLBACK_CSV:-}
+    ports:
+      - "5080:8080"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./src/web
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    restart: unless-stopped
