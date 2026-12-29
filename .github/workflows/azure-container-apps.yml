@@ -122,11 +122,15 @@ jobs:
         # A secret reference is only set when a key was supplied — via the run
         # input (visible in the log) or, preferably, the AZURE_AI_API_KEY secret.
         # Without a key the API answers with deterministic templates.
-        # (Step-level `if:` cannot read `env.*`, so test inputs/secrets directly.)
-        if: ${{ inputs.api_key != '' || secrets.AZURE_AI_API_KEY != '' }}
+        # NOTE: `secrets` cannot be used in a step-level `if:` expression, so the
+        # presence check happens in the shell instead.
         env:
           AI_KEY: ${{ inputs.api_key != '' && inputs.api_key || secrets.AZURE_AI_API_KEY }}
         run: |
+          if [ -z "$AI_KEY" ]; then
+            echo "No AI key supplied — the API will use deterministic templates."
+            exit 0
+          fi
           az containerapp secret set \
             -g "$RG" -n "$API_APP" --secrets "ai-api-key=$AI_KEY"
           az containerapp update \
