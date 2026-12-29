@@ -1,39 +1,86 @@
+using System.Text.Json.Serialization;
+using FundingAssistant.Api;
+using FundingAssistant.Core.Data;
+using FundingAssistant.Core.Domain;
+using FundingAssistant.Core.Integrations;
+using FundingAssistant.Core.Services;
+using FundingAssistant.Core.Tools;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// Load the repo-root .env (gitignored) so local runs pick up AI_API_KEY etc.
+EnvFile.Load(builder.Configuration);
+
 builder.Services.AddOpenApi();
+
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
+
+// --- core -------------------------------------------------------------------
+var store = FundingStore.FromSeed();
+builder.Services.AddSingleton(store);
+
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+
+    return new ScbClient(
+        http,
+        cfg["SCB_MODE"] ?? "auto",
+        cfg["SCB_API_BASE"] ?? "",
+        cfg["SCB_FALLBACK_CSV"] ?? "");
+});
+
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+
+    return new AiClient(
+        http,
+        cfg["AI_BASE_URL"] ?? "https://models.2hero.dev/v1",
+        cfg["AI_MODEL"] ?? "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        cfg["AI_API_KEY"] ?? "");
+});
+
+builder.Services.AddSingleton(sp => new FundingAssistantService(sp.GetRequiredService<AiClient>()));
+
+builder.Services.AddSingleton(sp => new FundingTools(
+    sp.GetRequiredService<FundingStore>(),
+    sp.GetRequiredService<ScbClient>(),
+    sp.GetRequiredService<FundingAssistantService>()));
+
+// --- CORS for the Vite dev server --------------------------------------------
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+    p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+app.UseCors();
 
-app.MapGet("/weatherforecast", () =>
+// --- endpoints ----------------------------------------------------------------
+app.MapGet("/", () => Results.Ok(new
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    name = "Åre Funding Intelligence API",
+    disclaimer = RoadmapBuilder.Disclaimer
+}));
+
+app.MapHealth();
+app.MapDashboard();
+app.MapBusinesses();
+app.MapOpportunities();
+app.MapRoadmap();
+app.MapAssistant();
+app.MapAiEndpoints();
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+public partial class Program;
