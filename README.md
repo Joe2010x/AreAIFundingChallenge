@@ -34,24 +34,58 @@ Funding programme catalogue    ──► open calls, deadlines, eligibility rule
 
 ## Quick start
 
+Prerequisites: **.NET 9 SDK**, **Node 20+**. No database, no Docker, no API key required.
+
 ```bash
-# 1. Copy the env template and paste your 2Hero key
+# 1. Environment (optional — paste your 2Hero key here to enable AI prose)
 cp .env.example .env        # then edit .env -> AI_API_KEY=...
 
-# 2. Backend (needs .NET 9)
-dotnet run --project src/FundingAssistant.Api
+# 2. Backend  →  http://localhost:5080
+dotnet run --project src/FundingAssistant.Api --urls http://localhost:5080
 
-# 3. Frontend (needs Node 20+)
-cd src/web && npm install && npm run dev
+# 3. Frontend →  http://localhost:5173   (in a second terminal)
+cd src/web
+npm install
+npm run dev
 
 # 4. Tests
 dotnet test
 ```
 
-The API runs on `http://localhost:5080`, the web app on `http://localhost:5173`.
+Then open **http://localhost:5173**.
 
-**No Docker? No database?** The API runs without Postgres in *seed mode* (`PERSISTENCE=memory`),
-using the committed seed data in `data/seed/`. See `DEPLOYMENT.md`.
+**Open the app and you get:**
+
+| Page | What you see |
+|---|---|
+| **Overview** | SEK 12,847,327 confirmed 2025 support, where it went, the source's own caveat |
+| **Roadmaps** | all 19 Åre businesses with a funding roadmap built from the SCB register |
+| **a Roadmap** | available now, deadlines, past grants, possibly missed, plus **autosaved** profile notes |
+| **Opportunities** | the funding catalogue — filters for grants / loans / tax relief |
+
+### Without an API key
+
+Everything works. `AI_API_KEY` only controls whether explanations and application drafts are
+written by DeepSeek or by deterministic templates — same facts and rule results either way.
+Check what is live:
+
+```bash
+curl http://localhost:5080/api/status/sources
+```
+
+The UI shows the same thing as a banner: *"N of M sources are not live"*.
+
+### MCP server (optional)
+
+```bash
+dotnet run --project src/FundingAssistant.Mcp     # stdio, JSON-RPC 2.0
+```
+
+Exposes the same tools as the REST API (9 of them) to any MCP client — see `DEPLOYMENT.md`
+for a client config example.
+
+**No Docker? No database?** Right — none is needed. The API runs on the committed seed data
+in `data/seed/`. See `DEPLOYMENT.md` for Docker / hosting.
 
 ## Repository layout
 
