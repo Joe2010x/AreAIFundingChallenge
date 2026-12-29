@@ -19,9 +19,8 @@ those tools the unit of reuse gives us three delivery surfaces from one implemen
                       │        ▼                                 │
                       │  Integrations                            │
                       │   ScbClient (live → CSV fallback)        │
-                      │   RegionJhClient (seed / Nyps export)    │
-                      │   BolagsverketClient (stub, authorised)  │
                       │   AiClient (2Hero · DeepSeek v4.1 Flash) │
+                      │   SourceStatusRegistry (what is live?)   │
                       └──────────────────────────────────────────┘
 ```
 
@@ -39,7 +38,7 @@ is the **product**. Both share one core.
 
 ## Request flow: a roadmap for one business
 
-1. `GET /api/businesses?municipality=2321` — list from the SCB register (cached).
+1. `GET /api/businesses` — list from the SCB register (municipality 2321 is fixed).
 2. `GET /api/roadmap/{orgNumber}` →
    - `FundingRecord`s for the org number (history)
    - `FundingOpportunity` candidates filtered by industry / location / size
@@ -70,22 +69,26 @@ requirement is unknown: the API response literally cannot represent it.
 
 ## Storage
 
-PostgreSQL via EF Core. Six tables (`Source`, `Business`, `Workplace`, `FundingRecord`,
-`FundingOpportunity`, `Match`) — see `docs/data-sources.md` and the entities in
-`FundingAssistant.Core/Domain`.
+No database. `FundingStore` is an in-process store over the committed seed JSON in
+`data/seed/` (`Source`, `Business`, `Workplace`, `FundingRecord`, `FundingOpportunity`) —
+see `docs/data-sources.md` and the entities in `FundingAssistant.Core/Domain`. It is
+loaded once at startup (`FundingStore.FromSeed()`, `FUNDING_SEED_DIR` overrides the
+path), which is why the demo needs no Postgres and no container.
 
-For demos without Postgres, `PERSISTENCE=memory` loads the committed seed JSON. Same
-entities, same queries, no database required.
+That is a deliberate demo-scope choice, not a permanent one: the class doc comment notes
+the same shape would be implemented by an EF Core repository when persistence is switched
+on. `PG_CONNECTION` in `.env.example` is documented for that future, but no code reads it
+yet.
 
 ## Data sources
 
 | Source | Use | Access |
 |---|---|---|
-| SCB Företagsregistret | Businesses + workplaces in 2321 | Live API, CSV fallback (`SCB_MODE=auto`) |
+| SCB Företagsregistret | Businesses + workplaces in 2321 | `ScbClient`: live API, CSV fallback (`SCB_MODE=auto`) |
 | Region Jämtland Härjedalen | Funding decisions (history) | Seed JSON; complete list via Nyps export |
-| Bolagsverket | Annual reports | Requires authorised access — stubbed with an explicit unavailable state |
+| Bolagsverket | Annual reports | Not integrated — reported `Unavailable` by `SourceStatusRegistry` |
 | Tillväxtverket / Almi / EU / Skatteverket / Jordbruksverket | Opportunity catalogue | Curated, each with `official_url` + `last_verified` |
-| 2Hero DeepSeek v4.1 Flash | Explanations, drafts | OpenAI-compatible SDK |
+| 2Hero DeepSeek v4.1 Flash | Explanations, drafts | `AiClient`, OpenAI-compatible HTTP |
 
 ## What we deliberately did NOT build (and why)
 

@@ -87,8 +87,26 @@ for a client config example.
 **No Docker? No database?** Right — none is needed. The API runs on the committed seed data
 in `data/seed/`. See `DEPLOYMENT.md` for Docker / hosting.
 
-**Deploying?** `.github/workflows/deploy.yml` publishes both images to GHCR on every push
-to `main` (no extra secrets required) — pull and run them anywhere. See `DEPLOYMENT.md`.
+### Try it online
+
+| | |
+|---|---|
+| **Full demo** (Azure Container Apps, AI explanations + drafts) | https://are-funding-web.kindbay-5178e1df.swedencentral.azurecontainerapps.io/ |
+| **Static demo** (GitHub Pages, read-only snapshot) | https://joe2010x.github.io/AreAIFundingChallenge/ |
+
+Both run the same data. The full demo scales to zero, so the first request after an idle
+period takes 10–20 seconds to wake up. The Pages build has no backend: the AI panel says
+"AI assistant unavailable" instead of failing.
+
+### Deploying
+
+- `.github/workflows/deploy.yml` publishes both images to GHCR on every push to `main`
+  (no extra secrets) — pull and run them anywhere.
+- `.github/workflows/azure-container-apps.yml` deploys to Azure Container Apps (manual
+  trigger; needs an `AZURE_CREDENTIALS` repo secret, optionally `AZURE_AI_API_KEY`).
+- `.github/workflows/pages.yml` publishes the static frontend to GitHub Pages.
+
+See `DEPLOYMENT.md` for all options.
 
 ## Repository layout
 
@@ -101,7 +119,7 @@ to `main` (no extra secrets required) — pull and run them anywhere. See `DEPLO
 | `src/FundingAssistant.Mcp` | MCP stdio server exposing the same tools |
 | `src/FundingAssistant.Tests` | xUnit tests (engine, seed invariants, MCP contracts) |
 | `src/web` | React + TypeScript + Vite dashboard |
-| `docker-compose.yml` | One file, any host — api + web + postgres |
+| `docker-compose.yml` | One file, any host — api + web (no database needed) |
 
 ## Data provenance
 
