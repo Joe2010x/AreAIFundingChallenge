@@ -68,4 +68,28 @@ public class SourceStatusTests
         Assert.Contains(sources, s => s.Key == "ai" && s.RequiredEnvVar == "AI_API_KEY");
         Assert.Contains(sources, s => s.Key == "scb" && s.RequiredEnvVar == "SCB_API_BASE");
     }
+
+    [Fact]
+    public async Task Scb_is_fallback_in_csv_mode_and_degraded_when_the_api_does_not_answer()
+    {
+        var csv = SourceStatusRegistry.Build(Ai(""), Scb("csv"), "csv", "");
+        Assert.Equal(SourceState.Fallback, csv.Single(s => s.Key == "scb").State);
+
+        // A configured-but-unreachable API reports Degraded (never Live, and never
+        // hides that the CSV is what is actually being served).
+        var unreachable = new ScbClient(new HttpClient(), "auto", "https://example.invalid/scb", "");
+        var probed = await SourceStatusRegistry.BuildAsync(Ai(""), unreachable, null, "auto", "");
+
+        Assert.Equal(SourceState.Degraded, probed.Single(s => s.Key == "scb").State);
+    }
+
+    [Fact]
+    public async Task Kolada_is_reported_as_its_own_source()
+    {
+        var sources = SourceStatusRegistry.Build(Ai(""), Scb("csv"), "csv", "");
+        Assert.DoesNotContain(sources, s => s.Key == "kolada");
+
+        var async = await SourceStatusRegistry.BuildAsync(Ai(""), Scb("csv"), null, "csv", "");
+        Assert.Contains(async, s => s.Key == "kolada");
+    }
 }

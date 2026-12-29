@@ -17,7 +17,10 @@ public partial class McpProtocol
                 return Json(_tools.GetOverview());
 
             case "funding_source_status":
-                return Json(_tools.GetSourceStatus());
+                return Json(await _tools.GetSourceStatusAsync());
+
+            case "are_context":
+                return Json(await _tools.GetAreContextAsync());
 
             case "scb_list_businesses":
             {

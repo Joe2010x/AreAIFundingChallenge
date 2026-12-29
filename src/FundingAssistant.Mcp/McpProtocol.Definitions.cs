@@ -24,6 +24,12 @@ public partial class McpProtocol
         },
         new
         {
+            name = "are_context",
+            description = "Live Åre (2321) context statistics: SCB BAS employment and the Kolada unemployment KPI. Fields are null when an API does not answer — never invented.",
+            inputSchema = new { type = "object", properties = new { }, required = Array.Empty<string>() }
+        },
+        new
+        {
             name = "funding_history",
             description = "Historical funding records for one organisation number (confirmed, reported or unverified).",
             inputSchema = new

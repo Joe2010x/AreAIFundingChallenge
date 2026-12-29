@@ -38,6 +38,17 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
+    var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+
+    // Kolada is open data (no key). Enabled unless explicitly turned off.
+    var mode = (cfg["KOLADA_MODE"] ?? "auto").Trim().ToLowerInvariant();
+
+    return new KoladaClient(http, cfg["KOLADA_API_BASE"] ?? KoladaClient.DefaultBaseUrl, mode != "off");
+});
+
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
     var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
 
     return new AiClient(
@@ -49,10 +60,21 @@ builder.Services.AddSingleton(sp =>
 
 builder.Services.AddSingleton(sp => new FundingAssistantService(sp.GetRequiredService<AiClient>()));
 
-builder.Services.AddSingleton(sp => new FundingTools(
-    sp.GetRequiredService<FundingStore>(),
-    sp.GetRequiredService<ScbClient>(),
-    sp.GetRequiredService<FundingAssistantService>()));
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+
+    var tools = new FundingTools(
+        sp.GetRequiredService<FundingStore>(),
+        sp.GetRequiredService<ScbClient>(),
+        sp.GetRequiredService<FundingAssistantService>(),
+        sp.GetRequiredService<KoladaClient>());
+
+    // The status report must reflect the same config the clients were built from.
+    tools.ConfigureSourceStatus(cfg["SCB_MODE"] ?? "auto", cfg["SCB_FALLBACK_CSV"] ?? "");
+
+    return tools;
+});
 
 // --- CORS for the Vite dev server --------------------------------------------
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>

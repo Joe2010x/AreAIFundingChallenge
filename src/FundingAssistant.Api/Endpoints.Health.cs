@@ -7,9 +7,9 @@ public static class HealthEndpoints
 {
     public static void MapHealth(this WebApplication app)
     {
-        app.MapGet("/api/health", (FundingTools tools, AiClient ai, IConfiguration cfg) =>
+        app.MapGet("/api/health", async (FundingTools tools, AiClient ai, IConfiguration cfg, CancellationToken ct) =>
         {
-            var sources = tools.GetSourceStatus();
+            var sources = await tools.GetSourceStatusAsync(ct);
 
             return Results.Ok(new
             {
@@ -30,9 +30,9 @@ public static class HealthEndpoints
         });
 
         // Dedicated endpoint the UI calls to render the "data sources" banner.
-        app.MapGet("/api/status/sources", (FundingTools tools) => Results.Ok(new
+        app.MapGet("/api/status/sources", async (FundingTools tools, CancellationToken ct) => Results.Ok(new
         {
-            sources = tools.GetSourceStatus()
+            sources = await tools.GetSourceStatusAsync(ct)
         }));
     }
 }

@@ -29,7 +29,16 @@ var ai = new AiClient(
     Environment.GetEnvironmentVariable("AI_API_KEY") ?? "");
 
 var assistant = new FundingAssistantService(ai);
-var tools = new FundingTools(store, scb, assistant);
+
+var kolada = new KoladaClient(
+    http,
+    Environment.GetEnvironmentVariable("KOLADA_API_BASE") ?? KoladaClient.DefaultBaseUrl,
+    !string.Equals(Environment.GetEnvironmentVariable("KOLADA_MODE"), "off", StringComparison.OrdinalIgnoreCase));
+
+var tools = new FundingTools(store, scb, assistant, kolada);
+tools.ConfigureSourceStatus(
+    Environment.GetEnvironmentVariable("SCB_MODE") ?? "auto",
+    Environment.GetEnvironmentVariable("SCB_FALLBACK_CSV") ?? "");
 
 var options = new JsonSerializerOptions
 {

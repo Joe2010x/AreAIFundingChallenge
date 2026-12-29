@@ -14,23 +14,43 @@ public partial class FundingTools
 {
     private readonly FundingStore _store;
     private readonly ScbClient? _scb;
+    private readonly KoladaClient? _kolada;
     private readonly FundingAssistantService? _assistant;
+    private string? _scbMode;
+    private string? _scbCsvPath;
 
-    public FundingTools(FundingStore store, ScbClient? scb = null, FundingAssistantService? assistant = null)
+    public FundingTools(
+        FundingStore store,
+        ScbClient? scb = null,
+        FundingAssistantService? assistant = null,
+        KoladaClient? kolada = null)
     {
         _store = store;
         _scb = scb;
+        _kolada = kolada;
         _assistant = assistant;
     }
 
     public FundingStore Store => _store;
 
+    /// <summary>
+    /// Configuration used by the source status report. Set by the composition root so the
+    /// report reflects the same config the clients were built from (not just the process
+    /// environment, which .env values may not populate).
+    /// </summary>
+    public void ConfigureSourceStatus(string? scbMode, string? scbCsvPath)
+    {
+        _scbMode = scbMode;
+        _scbCsvPath = scbCsvPath;
+    }
+
     /// <summary>Tool: dashboard overview numbers.</summary>
     public Overview GetOverview() => DashboardService.Build(_store);
 
     /// <summary>
-    /// Tool: what is live, what is a fallback, and what is simply unavailable.
-    /// Surfaced so the UI can say "AI_API_KEY is missing" instead of pretending.
+    /// Tool: what is live, what is a fallback, and what is simply unavailable — from
+    /// configuration only (no network probe). The UI and MCP use <see cref="GetSourceStatusAsync"/>
+    /// which probes the live APIs and reports the real state.
     /// </summary>
     public List<SourceStatus> GetSourceStatus()
     {
@@ -40,8 +60,61 @@ public partial class FundingTools
         return SourceStatusRegistry.Build(
             ai,
             scb,
-            Environment.GetEnvironmentVariable("SCB_MODE"),
-            Environment.GetEnvironmentVariable("SCB_FALLBACK_CSV"));
+            _scbMode ?? Environment.GetEnvironmentVariable("SCB_MODE"),
+            _scbCsvPath ?? Environment.GetEnvironmentVariable("SCB_FALLBACK_CSV"));
+    }
+
+    /// <summary>
+    /// Tool: what is live, what is a fallback, and what is unavailable — after actually
+    /// probing SCB and Kolada. Live only when the API answers; never seed data as live.
+    /// </summary>
+    public async Task<List<SourceStatus>> GetSourceStatusAsync(CancellationToken ct = default)
+    {
+        var ai = _assistant?.Ai ?? new AiClient(new HttpClient(), "", "", "");
+        var scb = _scb ?? new ScbClient(new HttpClient(), "csv", "", "");
+
+        return await SourceStatusRegistry.BuildAsync(
+            ai,
+            scb,
+            _kolada,
+            _scbMode ?? Environment.GetEnvironmentVariable("SCB_MODE"),
+            _scbCsvPath ?? Environment.GetEnvironmentVariable("SCB_FALLBACK_CSV"),
+            ct);
+    }
+
+    /// <summary>
+    /// Tool: live Åre context statistics — SCB BAS employment plus the Kolada unemployment
+    /// KPI. Every field is nullable: when an API does not answer the value is null, never
+    /// invented.
+    /// </summary>
+    public async Task<AreContext> GetAreContextAsync(CancellationToken ct = default)
+    {
+        RegionalStat? employment = null;
+        if (_scb is not null)
+        {
+            try
+            {
+                employment = await _scb.GetAreEmploymentAsync(ct);
+            }
+            catch
+            {
+                employment = null;
+            }
+        }
+
+        KoladaStat? unemployment = null;
+        if (_kolada is not null)
+        {
+            unemployment = await _kolada.GetAreKpiAsync(KoladaClient.KpiUnemployment, ct);
+        }
+
+        return new AreContext
+        {
+            MunicipalityCode = "2321",
+            MunicipalityName = "Åre",
+            Employment = employment,
+            Unemployment = unemployment
+        };
     }
 
     /// <summary>Tool: list SCB-registered businesses with a workplace in Åre (2321).</summary>
