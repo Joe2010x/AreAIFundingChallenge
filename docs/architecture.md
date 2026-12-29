@@ -84,7 +84,8 @@ yet.
 
 | Source | Use | Access |
 |---|---|---|
-| SCB Företagsregistret | Businesses + workplaces in 2321 | `ScbClient`: live API, CSV fallback (`SCB_MODE=auto`) |
+| SCB Företagsregistret | Businesses + workplaces in 2321 | `ScbClient`: live open data API (FDB table + BAS employment), CSV fallback (`SCB_MODE=auto`) |
+| Kolada (RKA) | Åre (2321) context statistics | `KoladaClient`: live, no key (`KOLADA_MODE=auto`) |
 | Region Jämtland Härjedalen | Funding decisions (history) | Seed JSON; complete list via Nyps export |
 | Bolagsverket | Annual reports | Not integrated — reported `Unavailable` by `SourceStatusRegistry` |
 | Tillväxtverket / Almi / EU / Skatteverket / Jordbruksverket | Opportunity catalogue | Curated, each with `official_url` + `last_verified` |

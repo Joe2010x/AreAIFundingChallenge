@@ -22,6 +22,8 @@ services:
       SCB_MODE: ${SCB_MODE:-auto}
       SCB_API_BASE: ${SCB_API_BASE:-}
       SCB_FALLBACK_CSV: ${SCB_FALLBACK_CSV:-}
+      KOLADA_MODE: ${KOLADA_MODE:-auto}
+      KOLADA_API_BASE: ${KOLADA_API_BASE:-https://api.kolada.se/v3}
     ports:
       - "5080:8080"
     restart: unless-stopped

@@ -184,7 +184,8 @@ reports what it is substituting. This table is the shopping list, not a prerequi
 | Source | Env var | Needed? | What it unlocks | Where to get it |
 |---|---|---|---|---|
 | **AI explanations + drafts** (2Hero / DeepSeek) | `AI_API_KEY` | **Optional — the one worth getting** | Natural-language "why this matches" and application drafts | https://models.2hero.dev |
-| **SCB Företagsregistret** | `SCB_API_BASE` (+ `SCB_MODE`) | Optional — SCB open data needs **no key** | Calls the SCB API instead of the committed CSV | https://www.scb.se/vara-tjanster/bestall-data-och-statistik/foretagsregistret/ |
+| **SCB Företagsregistret** | `SCB_API_BASE` (+ `SCB_MODE`) | Optional — SCB open data needs **no key** | Calls the SCB open data API (FDB table + BAS employment) instead of the committed CSV | https://www.scb.se/vara-tjanster/oppna-data/ |
+| **Kolada** (RKA municipal statistics) | `KOLADA_API_BASE` (+ `KOLADA_MODE`) | Optional — **no key** | Åre (2321) context: unemployment KPI etc. | https://www.kolada.se/ |
 | **Bolagsverket** (annual reports) | `BOLAGSVERKET_API_KEY` | **Not available** — requires authorised access or payment | Would enrich company profiles with annual-report data | https://bolagsverket.se/ |
 | **Region Jämtland Härjedalen** (full recipient list) | `REGIONJH_NYPS_KEY` | Not available online | Complete Beviljat export for 2321 | Request via `region@regionjh.se` |
 | **Database** | `PG_CONNECTION` | Optional | Persistence instead of the in-memory seed store | any Postgres |
@@ -195,6 +196,8 @@ reports what it is substituting. This table is the shopping list, not a prerequi
 |---|---|---|
 | `AI_API_KEY` | returns deterministic templates for explanations and drafts — same facts and rule results, plainer wording | `Fallback` |
 | SCB live not configured | reads `data/seed/scb_are_workplaces.csv` | `Fallback` |
+| SCB API unreachable | reports it and serves the CSV export | `Degraded` |
+| Kolada off/unreachable | omits the Åre context numbers rather than guessing | `Fallback` |
 | Bolagsverket | shows "annual report not available — confirm manually" | `Unavailable` |
 | Region JH Nyps | uses the committed decision seed data with source links | `Fallback` |
 
@@ -223,6 +226,9 @@ See `.env.example` for the full annotated list. The essentials:
 | `AI_BASE_URL` | Defaults to `https://models.2hero.dev/v1` |
 | `AI_MODEL` | Defaults to `deepseek-ai/DeepSeek-V4.1-Flash-1214` |
 | `SCB_MODE` | `auto` (try live, fall back to CSV), `live`, or `csv` |
+| `SCB_API_BASE` | SCB open data folder (POST to `{base}/FDBR07N`), default `.../NV/NV0101` |
+| `KOLADA_MODE` | `auto` (default) or `off` — disable the Kolada live probe |
+| `KOLADA_API_BASE` | Defaults to `https://api.kolada.se/v3` |
 | `FUNDING_SEED_DIR` | Set by the API Dockerfile to `/app/data/seed` |
 
 ## No Docker locally?

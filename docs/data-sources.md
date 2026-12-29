@@ -10,13 +10,39 @@
   failure. `SCB_MODE=auto` = try live, fall back to CSV, and record which was used in the
   response (`dataSource: "scb-live" | "scb-csv"`).
 
-> The exact SCB API query path/fields are read from SCB's own API documentation before the
-> client is finalised. We do not assume filter combinations that the documented API does
-> not support — if a filter cannot be expressed, the client falls back to the CSV path.
+### The live API (verified)
+
+SCB's open data API (`https://api.scb.se/OV0104/v1/doris/...`, CC0, **no key**) is queried
+by **POSTing a JSON query to a table path** — a GET to a folder only returns metadata.
+`SCB_API_BASE` defaults to the Statistical Business Register folder
+`.../START/NV/NV0101`; the client calls two tables:
+
+| Table | Path | What it gives |
+|---|---|---|
+| `FDBR07N` | `NV/NV0101/FDBR07N` | enterprises (FDB) by SNI 2007 and size class, 2008–2025 |
+| `NTAM0210A` | `AM/AM0210/AM0210N/NTAM0210A` | BAS employment by region and month (Åre 2321) |
+
+**Important limit**: the open FDB statistics are **aggregates by industry and size class**.
+They carry no org numbers and no workplace addresses, so they cannot replace the CSV of
+individual Åre workplaces — the CSV remains the source for company rows, and the API is
+the live register signal. The response says so explicitly: `dataSource: "scb-live"` with a
+warning that individual rows come from the CSV.
 
 **Fallback file**: `data/seed/scb_are_workplaces.csv`
 
 Columns: `org_number, company_name, legal_form, municipality_code, workplace_id, sni_code, address, employees`
+
+### Kolada — Åre context statistics (verified)
+
+[Kolada](https://api.kolada.se/v3) is RKA's open municipal statistics API — **free, no key**.
+It provides Åre (2321) context numbers next to the funding overview:
+
+- `GET /v3/municipality/2321` → `Åre`
+- `GET /v3/data/kpi/N00708/municipality/2321` → unemployment, share (%) by year
+
+`GET /api/dashboard/context` returns the latest SCB BAS employment (e.g. `2026M10`: 7,259
+employed) and the Kolada unemployment KPI. Every field is nullable: when an API does not
+answer it is `null`, never invented. `KOLADA_MODE=off` disables the live probe.
 
 ---
 
@@ -118,6 +144,18 @@ Nina's brief: *"Some company records may require authorised access or payment."*
 
 We do **not** fake this integration. `BolagsverketClient` returns `unavailable` with a
 reason; the UI shows "annual report not available — confirm manually".
+
+**Checked**: Bolagsverket has no public open API for company/annual-report data — the site
+is bot-protected and the register/reports need authorised access or payment. This is a
+real limit, not a missing configuration, so the status stays `Unavailable`.
+
+## 5. Region Jämtland Härjedalen — no public API
+
+Also checked: the region's decision portal (`diariet.regionjh.se`) and meeting system
+(`forum.regionjh.se`) are reachable but expose **no public JSON API** for decisions. The
+complete recipient list genuinely needs a Nyps export request (`region@regionjh.se`).
+The committed seed JSON with source links is the honest, best-available answer — status
+`Fallback`, not a fake `Live`.
 
 ---
 
