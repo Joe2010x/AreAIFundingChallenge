@@ -10,6 +10,14 @@ RUN npm run build
 
 # --- runtime (nginx) --------------------------------------------------------
 FROM nginx:alpine AS runtime
+
+# nginx:alpine's entrypoint renders /etc/nginx/templates/*.template -> conf.d/
+# using envsubst, substituting only variables that exist in the environment.
+# API_UPSTREAM defaults to the docker-compose service name (`api:8080`); override
+# it for a standalone container.
+ENV API_UPSTREAM=api:8080
+
 COPY --from=build /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+
 EXPOSE 80

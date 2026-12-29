@@ -30,6 +30,9 @@ services:
     build:
       context: ./src/web
       dockerfile: Dockerfile
+    environment:
+      # nginx proxies /api to this host:port. `api` is the compose service name.
+      API_UPSTREAM: api:8080
     depends_on:
       - api
     ports:

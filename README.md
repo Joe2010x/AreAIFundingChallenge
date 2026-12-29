@@ -87,6 +87,9 @@ for a client config example.
 **No Docker? No database?** Right — none is needed. The API runs on the committed seed data
 in `data/seed/`. See `DEPLOYMENT.md` for Docker / hosting.
 
+**Deploying?** `.github/workflows/deploy.yml` publishes both images to GHCR on every push
+to `main` (no extra secrets required) — pull and run them anywhere. See `DEPLOYMENT.md`.
+
 ## Repository layout
 
 | Path | What |

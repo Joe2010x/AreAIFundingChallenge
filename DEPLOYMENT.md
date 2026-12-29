@@ -32,6 +32,28 @@ Put Caddy or nginx in front for TLS (a 3-line `Caddyfile`: `reverse_proxy localh
 
 This is the least-friction path while the hackathon is running: push → URL.
 
+## Option D — GitHub Container Registry (CI-built images, no account needed)
+
+`.github/workflows/deploy.yml` builds both images on every push to `main` and publishes
+them to GHCR. **No extra secrets**: it uses the automatic `GITHUB_TOKEN`.
+
+```bash
+# on any machine with Docker
+docker login ghcr.io                       # PAT with read:packages
+docker run -d -p 5080:8080 \
+  -e AI_API_KEY=<your key> \
+  ghcr.io/joe2010x/areaifundingchallenge-api:latest
+docker run -d -p 8080:80 \
+  -e API_UPSTREAM=host.docker.internal:5080 \
+  ghcr.io/joe2010x/areaifundingchallenge-web:latest
+# -> http://localhost:8080
+```
+
+Images are tagged `latest` and `sha-<commit>`.
+
+The web image proxies `/api` to `API_UPSTREAM` (default `api:8080`, the docker-compose
+service name). Set it when the containers are not on one compose network.
+
 ## Option C — Vercel (web) + any API host
 
 - Web: Vercel, root directory `src/web`, build `npm run build`, output `dist`.
