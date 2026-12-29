@@ -52,13 +52,50 @@ Use this if you want the prettiest web link with the least effort.
 The web container proxies `/api/*` to `api:8080`, so the browser only ever talks to one
 origin — no CORS surprises in production.
 
+## API keys and credentials — the complete inventory
+
+**Nothing here is required to run the demo.** The app starts with no keys at all and
+reports what it is substituting. This table is the shopping list, not a prerequisite.
+
+| Source | Env var | Needed? | What it unlocks | Where to get it |
+|---|---|---|---|---|
+| **AI explanations + drafts** (2Hero / DeepSeek) | `AI_API_KEY` | **Optional — the one worth getting** | Natural-language "why this matches" and application drafts | https://models.2hero.dev |
+| **SCB Företagsregistret** | `SCB_API_BASE` (+ `SCB_MODE`) | Optional — SCB open data needs **no key** | Calls the SCB API instead of the committed CSV | https://www.scb.se/vara-tjanster/bestall-data-och-statistik/foretagsregistret/ |
+| **Bolagsverket** (annual reports) | `BOLAGSVERKET_API_KEY` | **Not available** — requires authorised access or payment | Would enrich company profiles with annual-report data | https://bolagsverket.se/ |
+| **Region Jämtland Härjedalen** (full recipient list) | `REGIONJH_NYPS_KEY` | Not available online | Complete Beviljat export for 2321 | Request via `region@regionjh.se` |
+| **Database** | `PG_CONNECTION` | Optional | Persistence instead of the in-memory seed store | any Postgres |
+
+### What happens without each key
+
+| If this is missing | The app… | Reported as |
+|---|---|---|
+| `AI_API_KEY` | returns deterministic templates for explanations and drafts — same facts and rule results, plainer wording | `Fallback` |
+| SCB live not configured | reads `data/seed/scb_are_workplaces.csv` | `Fallback` |
+| Bolagsverket | shows "annual report not available — confirm manually" | `Unavailable` |
+| Region JH Nyps | uses the committed decision seed data with source links | `Fallback` |
+
+### See it for yourself
+
+```bash
+curl http://localhost:5080/api/status/sources
+```
+
+Returns every source with `state` (`Live` / `Fallback` / `Degraded` / `Unavailable`),
+the `requiredEnvVar`, a sentence explaining the substitution, and the fallback in use.
+
+**The UI shows the same thing**: a banner at the top of every page —
+*"N of M sources are not live"* — which expands into the per-source detail. That is
+deliberate: a demo must never present fallback data as live.
+
+After pasting a key into `.env`, restart the API and the state flips to `Live`.
+
 ## Environment variables
 
-See `.env.example`. The ones that matter in production:
+See `.env.example` for the full annotated list. The essentials:
 
 | Variable | Purpose |
 |---|---|
-| `AI_API_KEY` | **Required for AI explanations/drafts.** Without it the API falls back to deterministic templates. |
+| `AI_API_KEY` | Enables AI explanations/drafts. Without it: deterministic templates. |
 | `AI_BASE_URL` | Defaults to `https://models.2hero.dev/v1` |
 | `AI_MODEL` | Defaults to `deepseek-ai/DeepSeek-V4.1-Flash-1214` |
 | `SCB_MODE` | `auto` (try live, fall back to CSV), `live`, or `csv` |

@@ -17,6 +17,9 @@ public class FundingAssistantService
 
     public FundingAssistantService(AiClient ai) => _ai = ai;
 
+    /// <summary>The underlying AI client — exposed so status reporting can inspect it.</summary>
+    public AiClient Ai => _ai;
+
     public const string GuardPreamble =
         "You are a funding guidance assistant for small businesses in Åre, Sweden. " +
         "You are NOT a funding decision-maker. Rules:\n" +

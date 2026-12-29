@@ -5,6 +5,8 @@ import type {
   RoadmapsResponse,
 } from './types'
 
+// Note: the source-status report is fetched directly by the SourcesPanel component.
+
 const base = import.meta.env.VITE_API_BASE ?? ''
 
 async function get<T>(path: string): Promise<T> {

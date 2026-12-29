@@ -28,6 +28,22 @@ public partial class FundingTools
     /// <summary>Tool: dashboard overview numbers.</summary>
     public Overview GetOverview() => DashboardService.Build(_store);
 
+    /// <summary>
+    /// Tool: what is live, what is a fallback, and what is simply unavailable.
+    /// Surfaced so the UI can say "AI_API_KEY is missing" instead of pretending.
+    /// </summary>
+    public List<SourceStatus> GetSourceStatus()
+    {
+        var ai = _assistant?.Ai ?? new AiClient(new HttpClient(), "", "", "");
+        var scb = _scb ?? new ScbClient(new HttpClient(), "csv", "", "");
+
+        return SourceStatusRegistry.Build(
+            ai,
+            scb,
+            Environment.GetEnvironmentVariable("SCB_MODE"),
+            Environment.GetEnvironmentVariable("SCB_FALLBACK_CSV"));
+    }
+
     /// <summary>Tool: list SCB-registered businesses with a workplace in Åre (2321).</summary>
     public async Task<ScbResult> ListBusinessesAsync(CancellationToken ct = default)
     {

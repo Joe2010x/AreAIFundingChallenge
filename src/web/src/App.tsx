@@ -3,6 +3,7 @@ import { Dashboard } from './pages/Dashboard'
 import { Opportunities } from './pages/Opportunities'
 import { Roadmaps } from './pages/Roadmaps'
 import { RoadmapDetail } from './pages/RoadmapDetail'
+import { SourcesPanel } from './components/SourcesPanel'
 
 type View =
   | { name: 'dashboard' }
@@ -44,6 +45,7 @@ export default function App() {
       </nav>
 
       <main>
+        <SourcesPanel />
         {view.name === 'dashboard' && <Dashboard />}
         {view.name === 'roadmaps' && (
           <Roadmaps onOpen={(orgNumber) => setView({ name: 'roadmap', orgNumber })} />

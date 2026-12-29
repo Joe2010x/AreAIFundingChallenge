@@ -12,6 +12,12 @@ public partial class McpProtocol
         },
         new
         {
+            name = "funding_source_status",
+            description = "Which data sources are live, which are running on a fallback, and which are unavailable — plus the environment variable that would enable each one.",
+            inputSchema = new { type = "object", properties = new { }, required = Array.Empty<string>() }
+        },
+        new
+        {
             name = "scb_list_businesses",
             description = "List SCB-registered businesses with a workplace in Åre (municipality 2321). Reports whether the live API or the CSV fallback answered.",
             inputSchema = new { type = "object", properties = new { }, required = Array.Empty<string>() }

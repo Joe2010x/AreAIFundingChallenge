@@ -114,3 +114,20 @@ export interface RoadmapsResponse {
   roadmaps: RoadmapSummary[]
   disclaimer: string
 }
+
+export type SourceState = 'Live' | 'Fallback' | 'Degraded' | 'Unavailable'
+
+export interface SourceStatus {
+  key: string
+  name: string
+  state: SourceState
+  requiredEnvVar: string | null
+  message: string
+  credentialUrl: string | null
+  fallback: string | null
+  isLive: boolean
+}
+
+export interface SourceStatusResponse {
+  sources: SourceStatus[]
+}
