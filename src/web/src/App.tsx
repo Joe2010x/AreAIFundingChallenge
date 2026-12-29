@@ -4,6 +4,7 @@ import { Opportunities } from './pages/Opportunities'
 import { Roadmaps } from './pages/Roadmaps'
 import { RoadmapDetail } from './pages/RoadmapDetail'
 import { SourcesPanel } from './components/SourcesPanel'
+import { SnapshotBanner } from './components/SnapshotBanner'
 
 type View =
   | { name: 'dashboard' }
@@ -45,6 +46,7 @@ export default function App() {
       </nav>
 
       <main>
+        <SnapshotBanner />
         <SourcesPanel />
         {view.name === 'dashboard' && <Dashboard />}
         {view.name === 'roadmaps' && (

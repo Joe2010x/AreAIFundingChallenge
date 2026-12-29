@@ -1,0 +1,72 @@
+name: Pages
+
+# Publishes the React frontend to GitHub Pages.
+#
+#   https://joe2010x.github.io/AreAIFundingChallenge/
+#
+# GitHub Pages is static only, so there is no API. The app detects that and serves
+# the committed snapshot in src/web/public/api-snapshot/ instead — the same numbers
+# the API returns — and shows a "Static snapshot" banner saying so.
+#
+# The Pages site must be enabled once by hand:
+#   Settings -> Pages -> Source: "GitHub Actions"
+# (No extra secrets: uses the automatic GITHUB_TOKEN.)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one Pages deploy at a time; don't cancel a running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Build for Pages (subpath base)
+        env:
+          # The site lives at /<repo-name>/ — Vite needs this as its base path.
+          GITHUB_PAGES_BASE: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - name: Add .nojekyll
+        # Jekyll would hide files/folders starting with an underscore.
+        run: touch dist/.nojekyll
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: src/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

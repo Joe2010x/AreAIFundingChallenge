@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { api } from '../api'
 import type { SourceStatus, SourceStatusResponse } from '../types'
 
 const STATE_LABEL: Record<SourceStatus['state'], string> = {
@@ -19,8 +20,8 @@ export function SourcesPanel() {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    fetch('/api/status/sources')
-      .then((r) => r.json())
+    api
+      .sourceStatus()
       .then((d: SourceStatusResponse) => setSources(d.sources))
       .catch(() => setSources(null))
   }, [])

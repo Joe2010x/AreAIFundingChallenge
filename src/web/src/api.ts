@@ -1,18 +1,66 @@
 import type {
   BusinessesResponse,
+  Opportunity,
   Overview,
   Roadmap,
   RoadmapsResponse,
+  SourceStatusResponse,
 } from './types'
-
-// Note: the source-status report is fetched directly by the SourcesPanel component.
 
 const base = import.meta.env.VITE_API_BASE ?? ''
 
+/** True once any request has fallen back to the committed snapshot. */
+let usingSnapshot = false
+export function isUsingSnapshot(): boolean {
+  return usingSnapshot
+}
+
+/**
+ * Paths that have a committed static snapshot (public/api-snapshot/*.json).
+ * GitHub Pages has no backend, so these keep the demo pages populated with the
+ * same numbers the API returns — clearly labelled as a snapshot in the UI.
+ */
+const SNAPSHOTS: Record<string, string> = {
+  '/api/dashboard/overview': 'overview',
+  '/api/opportunities': 'opportunities',
+  '/api/roadmaps': 'roadmaps',
+  '/api/status/sources': 'sources',
+}
+
+async function fetchSnapshot(key: string): Promise<unknown> {
+  const url = `${import.meta.env.BASE_URL}api-snapshot/${key}.json`
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`snapshot ${key} -> ${res.status}`)
+  return res.json()
+}
+
+/** Maps an API path to a snapshot key, including per-business roadmap files. */
+function snapshotKeyFor(path: string): string | null {
+  if (SNAPSHOTS[path]) return SNAPSHOTS[path]
+
+  const roadmap = /^\/api\/roadmap\/(.+)$/.exec(path)
+  if (roadmap) {
+    // `556000-0001` -> `roadmap-556000-0001` (matches the generated file name)
+    const safe = decodeURIComponent(roadmap[1]).replace(/[^0-9A-Za-z-]/g, '_')
+    return `roadmap-${safe}`
+  }
+
+  return null
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(base + path)
-  if (!res.ok) throw new Error(`${path} -> ${res.status}`)
-  return (await res.json()) as T
+  try {
+    const res = await fetch(base + path)
+    if (!res.ok) throw new Error(`${path} -> ${res.status}`)
+    return (await res.json()) as T
+  } catch (err) {
+    const key = snapshotKeyFor(path)
+    if (!key) throw err
+
+    // No API reachable — serve the committed snapshot instead of an error page.
+    usingSnapshot = true
+    return (await fetchSnapshot(key)) as T
+  }
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -30,6 +78,8 @@ export const api = {
   businesses: () => get<BusinessesResponse>('/api/businesses'),
   roadmaps: () => get<RoadmapsResponse>('/api/roadmaps'),
   roadmap: (orgNumber: string) => get<Roadmap>(`/api/roadmap/${encodeURIComponent(orgNumber)}`),
+  opportunities: () => get<{ opportunities: Opportunity[] }>('/api/opportunities'),
+  sourceStatus: () => get<SourceStatusResponse>('/api/status/sources'),
   explain: (profile: unknown, opportunityId: string) =>
     post<{ text: string; source: string; model: string | null }>('/api/assistant/explain', {
       profile,

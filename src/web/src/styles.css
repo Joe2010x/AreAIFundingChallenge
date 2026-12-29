@@ -772,6 +772,24 @@ main {
   color: #6b7a89;
 }
 
+.snapshot-banner {
+  max-width: 1180px;
+  margin: 14px auto 0;
+  padding: 11px 16px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: #5c3f00;
+}
+
+.snapshot-banner code {
+  background: #fff;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+
 /* ---------- autosave ---------- */
 .card-head {
   display: flex;

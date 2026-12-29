@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { sek } from '../api'
+import { api, sek } from '../api'
 import type { FundingType, Opportunity } from '../types'
 import {
   Disclaimer,
@@ -20,8 +20,8 @@ export function Opportunities() {
   const [onlyOpen, setOnlyOpen] = useState(true)
 
   useEffect(() => {
-    fetch('/api/opportunities')
-      .then((r) => r.json())
+    api
+      .opportunities()
       .then((d: { opportunities: Opportunity[] }) => setItems(d.opportunities))
       .catch((e: Error) => setError(e.message))
   }, [])
