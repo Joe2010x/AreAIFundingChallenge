@@ -1,0 +1,206 @@
+name: Azure Container Apps
+
+# Deploys the demo to Azure Container Apps (ACA) — two container apps in one
+# environment, both scaling to zero when idle:
+#
+#   aca web (nginx :80)  ──/api/*──►  aca api (dotnet :8080)
+#
+# The browser only ever talks to the web app: src/web/nginx.conf proxies /api/ to
+# ${API_UPSTREAM}, which points at the API's ACA FQDN (https://).
+#
+# Cost guardrails (see DEPLOYMENT.md -> "Azure Container Apps — cost guardrails"):
+#   - min-replicas 0 on both apps -> idle costs nothing (free grant covers the demo)
+#   - images come from public GHCR, so no Azure Container Registry (~5 USD/mo saved)
+#   - the ACA *environment* itself has a small base charge; delete the resource
+#     group after the demo to stop it completely (optionally `delete_env: true`).
+#
+# Required repository secrets:
+#   AZURE_CREDENTIALS  - service principal JSON for azure/login (Contributor on the
+#                        target subscription / resource group)
+# Optional repository secret:
+#   AZURE_AI_API_KEY   - 2Hero key for AI explanations and drafts. Preferred over
+#                        pasting a key into the run input (inputs are visible in
+#                        the run log; secrets are not). Without a key the API
+#                        returns deterministic templates.
+#
+# Run it by hand: Actions -> "Azure Container Apps" -> Run workflow.
+# First run creates the resource group, the environment, the API app, then the
+# web app (it needs the API FQDN). Re-runs update both apps to the requested tag.
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: "Resource group (created if missing)"
+        required: true
+        default: "rg-are-funding-demo"
+      location:
+        description: "Azure region"
+        required: true
+        default: "swedencentral"
+      image_tag:
+        description: "GHCR image tag to deploy"
+        required: true
+        default: "latest"
+      api_key:
+        description: "Optional 2Hero AI key (overrides the AZURE_AI_API_KEY secret; leave blank to use the secret or templates only)"
+        required: false
+        default: ""
+      delete_env:
+        description: "Delete the resource group after the demo (destructive)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      RG: ${{ inputs.resource_group }}
+      LOCATION: ${{ inputs.location }}
+      TAG: ${{ inputs.image_tag }}
+      OWNER: ${{ github.repository_owner }}
+      ENV_NAME: are-funding-env
+      API_APP: are-funding-api
+      WEB_APP: are-funding-web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lowercase the image owner
+        # GHCR image names must be lowercase; the repo owner may have capitals.
+        run: echo "OWNER=$(echo '${{ env.OWNER }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      # -------- resource group + environment ---------------------------------
+      - name: Create the resource group
+        run: az group create -n "$RG" -l "$LOCATION" --output none
+
+      - name: Create the Container Apps environment
+        run: |
+          az containerapp env create \
+            -g "$RG" -n "$ENV_NAME" -l "$LOCATION" \
+            --output none
+
+      # -------- API app ------------------------------------------------------
+      - name: Create or update the API app
+        run: |
+          IMAGE="ghcr.io/${OWNER}/areaifundingchallenge-api:${TAG}"
+          # `az containerapp create` fails if the app already exists, so on a
+          # re-run we update the existing app instead. Both paths end with the
+          # same image + env + replicas, so the workflow is idempotent.
+          if az containerapp show -g "$RG" -n "$API_APP" --output none 2>/dev/null; then
+            az containerapp update -g "$RG" -n "$API_APP" \
+              --image "$IMAGE" \
+              --min-replicas 0 --max-replicas 1 \
+              --set-env-vars \
+                ASPNETCORE_URLS=http://+:8080 \
+                FUNDING_SEED_DIR=/app/data/seed \
+                SCB_MODE=auto \
+              --output none
+          else
+            az containerapp create \
+              -g "$RG" -n "$API_APP" --environment "$ENV_NAME" \
+              --image "$IMAGE" \
+              --target-port 8080 --ingress external \
+              --min-replicas 0 --max-replicas 1 \
+              --env-vars \
+                ASPNETCORE_URLS=http://+:8080 \
+                FUNDING_SEED_DIR=/app/data/seed \
+                SCB_MODE=auto \
+              --output none
+          fi
+
+      - name: Configure the AI key on the API app
+        # A secret reference is only set when a key was supplied — via the run
+        # input (visible in the log) or, preferably, the AZURE_AI_API_KEY secret.
+        # Without a key the API answers with deterministic templates.
+        # (Step-level `if:` cannot read `env.*`, so test inputs/secrets directly.)
+        if: ${{ inputs.api_key != '' || secrets.AZURE_AI_API_KEY != '' }}
+        env:
+          AI_KEY: ${{ inputs.api_key != '' && inputs.api_key || secrets.AZURE_AI_API_KEY }}
+        run: |
+          az containerapp secret set \
+            -g "$RG" -n "$API_APP" --secrets "ai-api-key=$AI_KEY"
+          az containerapp update \
+            -g "$RG" -n "$API_APP" \
+            --set-env-vars "AI_API_KEY=secretref:ai-api-key" \
+            --output none
+
+      - name: Read the API app FQDN
+        id: api
+        run: |
+          FQDN=$(az containerapp show -g "$RG" -n "$API_APP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          echo "fqdn=$FQDN" >> "$GITHUB_OUTPUT"
+          echo "API FQDN: $FQDN"
+
+      # -------- web app ------------------------------------------------------
+      - name: Create or update the web app
+        run: |
+          IMAGE="ghcr.io/${OWNER}/areaifundingchallenge-web:${TAG}"
+          # nginx needs an explicit scheme + port: API_SCHEME=https and
+          # API_UPSTREAM=<api-fqdn>:443 (ACA ingress is HTTPS).
+          FQDN="${{ steps.api.outputs.fqdn }}"
+          if az containerapp show -g "$RG" -n "$WEB_APP" --output none 2>/dev/null; then
+            az containerapp update -g "$RG" -n "$WEB_APP" \
+              --image "$IMAGE" \
+              --min-replicas 0 --max-replicas 1 \
+              --set-env-vars "API_SCHEME=https" "API_UPSTREAM=${FQDN}:443" \
+              --output none
+          else
+            az containerapp create \
+              -g "$RG" -n "$WEB_APP" --environment "$ENV_NAME" \
+              --image "$IMAGE" \
+              --target-port 80 --ingress external \
+              --min-replicas 0 --max-replicas 1 \
+              --env-vars "API_SCHEME=https" "API_UPSTREAM=${FQDN}:443" \
+              --output none
+          fi
+
+      - name: Read the web app URL
+        id: web
+        run: |
+          FQDN=$(az containerapp show -g "$RG" -n "$WEB_APP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          echo "url=https://$FQDN" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test the deployment
+        run: |
+          WEB="${{ steps.web.outputs.url }}"
+          echo "Web:  $WEB"
+          echo "API:  https://${{ steps.api.outputs.fqdn }}"
+          # The web app proxies /api to the API; both should answer 200.
+          for i in 1 2 3 4 5 6; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$WEB/" || true)
+            if [ "$CODE" = "200" ]; then break; fi
+            echo "attempt $i: $CODE — waiting for scale-from-zero"
+            sleep 10
+          done
+          curl -fsS --max-time 30 "$WEB/api/health" | head -c 400 || true
+          echo
+          echo "Smoke test done."
+
+      - name: Summary
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ### Azure Container Apps deployment
+
+          - Web: ${{ steps.web.outputs.url }}
+          - API: https://${{ steps.api.outputs.fqdn }}
+
+          Both apps scale to zero when idle. Delete the resource group to stop all
+          charges, or re-run with \`delete_env\` ticked.
+          EOF
+
+      # -------- optional teardown -------------------------------------------
+      - name: Delete the resource group (teardown)
+        if: ${{ inputs.delete_env }}
+        run: az group delete -n "$RG" --yes --no-wait

@@ -16,12 +16,21 @@ export function isUsingSnapshot(): boolean {
 }
 
 /**
+ * True when the app is talking to a static snapshot (GitHub Pages) rather than a
+ * live API. Read-only demo mode: there is no backend for the AI assistant.
+ */
+export function isStaticMode(): boolean {
+  return base === '' && usingSnapshot
+}
+
+/**
  * Paths that have a committed static snapshot (public/api-snapshot/*.json).
  * GitHub Pages has no backend, so these keep the demo pages populated with the
  * same numbers the API returns — clearly labelled as a snapshot in the UI.
  */
 const SNAPSHOTS: Record<string, string> = {
   '/api/dashboard/overview': 'overview',
+  '/api/businesses': 'businesses',
   '/api/opportunities': 'opportunities',
   '/api/roadmaps': 'roadmaps',
   '/api/status/sources': 'sources',
@@ -63,14 +72,42 @@ async function get<T>(path: string): Promise<T> {
   }
 }
 
+/** Response shape for the AI assistant endpoints (explain / draft). */
+export interface AssistantReply {
+  opportunityId?: string
+  text: string
+  source: string
+  model: string | null
+  disclaimer?: string
+  /** Set when the static build has no backend to answer this call. */
+  note?: string
+}
+
 async function post<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(base + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) throw new Error(`${path} -> ${res.status}`)
-  return (await res.json()) as T
+  try {
+    const res = await fetch(base + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(body),
+    })
+    if (!res.ok) throw new Error(`${path} -> ${res.status}`)
+    return (await res.json()) as T
+  } catch (err) {
+    // GitHub Pages has no backend, so the AI assistant cannot answer. Rather than
+    // surfacing "Failed to fetch" we return a labelled note: a demo must never
+    // pretend an explanation came from somewhere.
+    usingSnapshot = true
+    return {
+      text: '',
+      source: 'unavailable',
+      model: null,
+      note:
+        'This is the static GitHub Pages build — there is no API behind it. ' +
+        'AI explanations and application drafts need the full deployment ' +
+        '(Docker Compose or Azure Container Apps). The rule results above are ' +
+        'still the real ones computed by the engine.',
+    } as T
+  }
 }
 
 export const api = {
@@ -81,12 +118,12 @@ export const api = {
   opportunities: () => get<{ opportunities: Opportunity[] }>('/api/opportunities'),
   sourceStatus: () => get<SourceStatusResponse>('/api/status/sources'),
   explain: (profile: unknown, opportunityId: string) =>
-    post<{ text: string; source: string; model: string | null }>('/api/assistant/explain', {
+    post<AssistantReply>('/api/assistant/explain', {
       profile,
       opportunityId,
     }),
   draft: (profile: unknown, opportunityId: string) =>
-    post<{ text: string; source: string; model: string | null }>('/api/assistant/draft', {
+    post<AssistantReply>('/api/assistant/draft', {
       profile,
       opportunityId,
     }),

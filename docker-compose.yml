@@ -31,7 +31,9 @@ services:
       context: ./src/web
       dockerfile: Dockerfile
     environment:
-      # nginx proxies /api to this host:port. `api` is the compose service name.
+      # nginx proxies /api to ${API_SCHEME}://${API_UPSTREAM}; `api` is the compose
+      # service name and the API speaks plain HTTP on the compose network.
+      API_SCHEME: http
       API_UPSTREAM: api:8080
     depends_on:
       - api

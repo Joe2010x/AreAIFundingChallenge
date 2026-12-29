@@ -23,7 +23,9 @@ export function SnapshotBanner() {
     <div className="snapshot-banner" role="status">
       <strong>Static snapshot.</strong> No API is reachable, so these pages are showing the
       committed demo snapshot from <code>public/api-snapshot/</code>. The numbers are real
-      (generated from the API) but they do not update — run the API for live data.
+      (generated from the API) but they do not update — run the API for live data. The AI
+      assistant (explanations and application drafts) is disabled in this build; it needs
+      the full deployment (Docker Compose or Azure Container Apps).
     </div>
   )
 }

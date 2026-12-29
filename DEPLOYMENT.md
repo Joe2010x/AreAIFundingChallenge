@@ -51,8 +51,11 @@ docker run -d -p 8080:80 \
 
 Images are tagged `latest` and `sha-<commit>`.
 
-The web image proxies `/api` to `API_UPSTREAM` (default `api:8080`, the docker-compose
-service name). Set it when the containers are not on one compose network.
+The web image proxies `/api` to `${API_SCHEME}://${API_UPSTREAM}` (defaults: `http` +
+`api:8080`, the docker-compose service). `API_UPSTREAM` is a **host:port without a
+scheme** and `API_SCHEME` is `http` or `https`. Set both when the containers are not on
+one compose network — for Azure Container Apps that is `API_SCHEME=https` +
+`API_UPSTREAM=<api-fqdn>:443` (see Option F).
 
 ## Option C — Vercel (web) + any API host
 
@@ -61,6 +64,105 @@ service name). Set it when the containers are not on one compose network.
 - API: any container host (Fly, Render, a VM).
 
 Use this if you want the prettiest web link with the least effort.
+
+## Option E — GitHub Pages (static read-only demo, zero cost)
+
+`.github/workflows/pages.yml` publishes the React frontend to GitHub Pages:
+
+```
+https://joe2010x.github.io/AreAIFundingChallenge/
+```
+
+**Enable it once by hand:** Settings → Pages → **Source: "GitHub Actions"**.
+The build job succeeds either way, but `deploy` fails with
+`Failed to create deployment (status: 404) ... Ensure GitHub Pages has been enabled`
+until that switch is on. (Public repo required on GitHub Free.)
+
+### What the static build can and cannot do
+
+| | |
+|---|---|
+| **Works** | Overview, Roadmaps, a Roadmap, Opportunities, and the sources banner — served from the committed snapshots in `src/web/public/api-snapshot/` (overview, businesses, opportunities, roadmaps + one file per business, sources). The numbers are the same ones the API returns. |
+| **Does not work** | The AI assistant (`POST /api/assistant/explain` and `/draft`) needs a backend. The UI shows a labelled *"AI assistant unavailable"* note — it no longer surfaces a raw network error. |
+| **Labelling** | A "Static snapshot" banner appears at the top, and the AI panel says the rule results are still the real ones computed by the engine. |
+
+For a demo that needs the AI panel, use the container options (A–D) or Azure
+Container Apps (Option F, below).
+
+### Refreshing the snapshots
+
+`src/web/public/api-snapshot/*.json` is committed. Regenerate a file by running the API
+locally and saving its response, e.g. for `businesses.json`:
+
+```bash
+dotnet run --project src/FundingAssistant.Api --urls http://localhost:5080
+curl http://localhost:5080/api/businesses > src/web/public/api-snapshot/businesses.json
+```
+
+---
+
+## Option F — Azure Container Apps (full demo, scales to zero)
+
+Two container apps in one environment, both pulling the public GHCR images:
+
+```
+aca web (nginx :80)  ──/api/*──►  aca api (dotnet :8080)
+```
+
+The browser only talks to the web app; its nginx proxies `/api/` to
+`${API_SCHEME}://${API_UPSTREAM}`, which the workflow sets to `https` + the API's ACA
+FQDN with an explicit `:443` (nginx requires a port; `https://host` alone fails with
+`invalid port in upstream`). That differs from the compose default (`http` +
+`api:8080`) — see `src/web/nginx.conf`.
+
+### Run it
+
+1. Create a service principal and save its JSON as the `AZURE_CREDENTIALS` repository
+   secret (Contributor on the subscription or on the target resource group):
+
+   ```bash
+   az ad sp create-for-rbac --name are-funding-github \
+     --role contributor --scopes /subscriptions/<subscription-id> \
+     --sdk-auth
+   ```
+
+   (`--sdk-auth` still works with `azure/login@v2`; if your tenant prefers OIDC,
+   use `azure/login@v2` with `client-id` / `tenant-id` / `subscription-id` instead and
+   drop the `creds:` input.)
+
+2. Optionally add `AZURE_AI_API_KEY` (2Hero key) as a repository secret — or pass it as
+   the `api_key` input on a run. Without it the API answers with deterministic templates.
+
+3. Actions → **Azure Container Apps** → Run workflow. Inputs: `resource_group`
+   (default `rg-are-funding-demo`), `location` (default `swedencentral`),
+   `image_tag` (default `latest`), `api_key`, `delete_env`.
+
+The run creates the resource group (if missing), the environment, the API app, then the
+web app, and prints both URLs in the step summary.
+
+### Azure Container Apps — cost guardrails
+
+- **Scale to zero is the default here**: both apps use `--min-replicas 0
+  --max-replicas 1`. Idle time costs nothing; the monthly free grant (180,000 vCPU-s,
+  360,000 GiB-s, 2,000,000 requests) covers a demo.
+- **No Azure Container Registry** — the images are pulled from public GHCR, so the
+  ~5 USD/month Basic registry fee is avoided. (`az containerapp` accepts a public image
+  reference without registry credentials.)
+- **The ACA *environment* has a small base charge** even with zero replicas. Stopping
+  an app is not enough to stop all cost — **delete the resource group** when the demo
+  is over:
+
+  ```bash
+  az group delete -n rg-are-funding-demo --yes --no-wait
+  ```
+
+  (or re-run the workflow with `delete_env` ticked).
+- **Put a budget on it**: Portal → Cost Management → Budgets → add a budget (e.g.
+  5 USD) with an email alert. It is free and is the reliable backstop.
+- **`AI_API_KEY` billing is on the 2Hero side**, not on the Azure bill.
+- App Service has a known trap: a **stopped** app on a paid plan is still billed.
+  That is one reason this option uses Container Apps (delete = stop) rather than App
+  Service.
 
 ---
 

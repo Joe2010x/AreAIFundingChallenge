@@ -8,9 +8,21 @@ name: Pages
 # the committed snapshot in src/web/public/api-snapshot/ instead — the same numbers
 # the API returns — and shows a "Static snapshot" banner saying so.
 #
+# A GitHub Pages site is read-only: the four GET snapshots (overview, businesses,
+# opportunities, roadmaps + per-business roadmaps, sources) come from
+# public/api-snapshot/. The AI assistant (POST /api/assistant/*) has no backend
+# there, so the UI shows a labelled "AI assistant unavailable" note instead of
+# a network error. Anything that writes is disabled.
+#
 # The Pages site must be enabled once by hand:
 #   Settings -> Pages -> Source: "GitHub Actions"
 # (No extra secrets: uses the automatic GITHUB_TOKEN.)
+#
+# Symptom if that switch is off: the `build` job succeeds (dist is uploaded) but
+# the `deploy` job fails with:
+#   Error: Failed to create deployment (status: 404) ... Ensure GitHub Pages has been enabled
+# -> open https://github.com/<owner>/<repo>/settings/pages and set the source to
+#    "GitHub Actions", then re-run this workflow.
 
 on:
   push:

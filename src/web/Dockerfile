@@ -13,8 +13,10 @@ FROM nginx:alpine AS runtime
 
 # nginx:alpine's entrypoint renders /etc/nginx/templates/*.template -> conf.d/
 # using envsubst, substituting only variables that exist in the environment.
-# API_UPSTREAM defaults to the docker-compose service name (`api:8080`); override
-# it for a standalone container.
+# API_SCHEME + API_UPSTREAM (host:port, no scheme) default to the docker-compose
+# service (`http` + `api:8080`); override them for a standalone container
+# (http + host.docker.internal:5080) or Azure ACA (https + <api-fqdn>:443).
+ENV API_SCHEME=http
 ENV API_UPSTREAM=api:8080
 
 COPY --from=build /app/dist /usr/share/nginx/html
