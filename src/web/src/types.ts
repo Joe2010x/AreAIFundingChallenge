@@ -131,3 +131,26 @@ export interface SourceStatus {
 export interface SourceStatusResponse {
   sources: SourceStatus[]
 }
+
+/** Live Åre (2321) context — every figure is nullable; null = not available, never guessed. */
+export interface AreContext {
+  municipalityCode: string
+  municipalityName: string
+  employment: {
+    municipalityCode: string
+    municipalityName: string
+    metric: string
+    period: string
+    value: number
+    source: string
+  } | null
+  unemployment: {
+    kpiId: string
+    title: string
+    period: number
+    value: number | null
+    municipality: string
+    municipalityName: string
+    source: string
+  } | null
+}

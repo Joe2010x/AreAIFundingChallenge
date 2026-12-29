@@ -1,4 +1,5 @@
 import type {
+  AreContext,
   BusinessesResponse,
   Opportunity,
   Overview,
@@ -30,6 +31,7 @@ export function isStaticMode(): boolean {
  */
 const SNAPSHOTS: Record<string, string> = {
   '/api/dashboard/overview': 'overview',
+  '/api/dashboard/context': 'context',
   '/api/businesses': 'businesses',
   '/api/opportunities': 'opportunities',
   '/api/roadmaps': 'roadmaps',
@@ -112,6 +114,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 export const api = {
   overview: () => get<Overview>('/api/dashboard/overview'),
+  context: () => get<AreContext>('/api/dashboard/context'),
   businesses: () => get<BusinessesResponse>('/api/businesses'),
   roadmaps: () => get<RoadmapsResponse>('/api/roadmaps'),
   roadmap: (orgNumber: string) => get<Roadmap>(`/api/roadmap/${encodeURIComponent(orgNumber)}`),

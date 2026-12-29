@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
 import { api, sek } from '../api'
-import type { Overview } from '../types'
+import type { AreContext, Overview } from '../types'
 import { Disclaimer, ErrorBox, Loading, SectionTitle } from '../components/Badges'
 
 export function Dashboard() {
   const [overview, setOverview] = useState<Overview | null>(null)
+  const [context, setContext] = useState<AreContext | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     api.overview().then(setOverview).catch((e: Error) => setError(e.message))
+    // Context is optional: if it does not answer the section is simply omitted.
+    api
+      .context()
+      .then(setContext)
+      .catch(() => setContext(null))
   }, [])
 
   if (error) return <ErrorBox message={error} />
@@ -66,6 +72,37 @@ export function Dashboard() {
           <strong>Read the caveat.</strong> {overview.sourceNote}
         </div>
       </section>
+
+      {(context?.employment || context?.unemployment) && (
+        <section className="card">
+          <SectionTitle>Åre context — live municipal statistics</SectionTitle>
+          <p className="muted">
+            Open-data figures fetched live from SCB / Kolada. Every value is labelled with its
+            period and source; a figure that did not answer is left out rather than guessed.
+          </p>
+          <div className="stat-grid">
+            {context?.employment && (
+              <StatCard
+                label="Employed in Åre (BAS)"
+                value={context.employment.value.toLocaleString('sv-SE')}
+                note={`${context.employment.period} · ${context.employment.source}`}
+              />
+            )}
+            {context?.unemployment && context.unemployment.value !== null && (
+              <StatCard
+                label="Unemployment, share (%)"
+                value={context.unemployment.value.toLocaleString('sv-SE')}
+                note={`${context.unemployment.period} · ${context.unemployment.source}`}
+              />
+            )}
+          </div>
+          {context?.unemployment?.title && (
+            <div className="note-box">
+              <strong>Unemployment definition.</strong> {context.unemployment.title}
+            </div>
+          )}
+        </section>
+      )}
 
       <Disclaimer text={overview.disclaimer} />
     </div>

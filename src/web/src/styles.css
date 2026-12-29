@@ -772,6 +772,128 @@ main {
   color: #6b7a89;
 }
 
+/* ---------- tooltip (explains "why not live" + fallback) ---------- */
+.sources-summary-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sources-summary-wrap .sources-summary {
+  flex: 1;
+}
+
+.sources-summary-wrap .tooltip {
+  position: relative;
+}
+
+/* The "?" sits at the far right of the banner, so anchor its panel to the right edge
+   to keep it inside the viewport. */
+.sources-summary-wrap .tooltip-panel {
+  left: auto;
+  right: 0;
+}
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: help;
+  font: inherit;
+  color: inherit;
+}
+
+.tooltip-trigger:focus-visible {
+  outline: 2px solid var(--ink-soft);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.source-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tooltip-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  width: max-content;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(20, 32, 43, 0.14);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  cursor: auto;
+}
+
+.tooltip-panel strong {
+  font-size: 12px;
+}
+
+.tooltip-panel span,
+.tooltip-panel code {
+  color: var(--ink-soft);
+}
+
+.tooltip-panel code {
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+}
+
+.tooltip-list {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--ink-soft);
+}
+
+/* Tooltip under the state badge should not overflow the page edge. */
+.source-head .tooltip-panel {
+  left: auto;
+  right: 0;
+}
+
+.pill-with-help {
+  border-bottom: 1px dashed var(--line);
+  cursor: help;
+}
+
 .snapshot-banner {
   max-width: 1180px;
   margin: 14px auto 0;
