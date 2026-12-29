@@ -6,10 +6,11 @@ using FundingAssistant.Core.Integrations;
 using FundingAssistant.Core.Services;
 using FundingAssistant.Core.Tools;
 
+// Load the repo-root .env (gitignored) BEFORE the builder snapshots configuration.
+// Adding it as a configuration source is what makes AI_API_KEY visible to IConfiguration;
+// setting the process environment afterwards would be too late.
 var builder = WebApplication.CreateBuilder(args);
-
-// Load the repo-root .env (gitignored) so local runs pick up AI_API_KEY etc.
-EnvFile.Load(builder.Configuration);
+builder.Configuration.AddEnvFile();
 
 builder.Services.AddOpenApi();
 

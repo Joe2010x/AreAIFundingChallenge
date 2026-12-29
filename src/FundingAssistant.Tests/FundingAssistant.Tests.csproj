@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FundingAssistant.Core\FundingAssistant.Core.csproj" />
+    <ProjectReference Include="..\FundingAssistant.Api\FundingAssistant.Api.csproj" />
   </ItemGroup>
 
 </Project>
